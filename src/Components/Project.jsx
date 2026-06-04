@@ -1,35 +1,81 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FaExternalLinkAlt, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { useTheme } from "../ThemeContext";
 
 const projects = [
   {
-    title: "Gym Management System",
-    description: "Web platform with React frontend for member management, class scheduling, and billing.",
-    image: "https://gym-managment-system-drab.vercel.app/",
-    liveUrl: "https://gym-managment-system-drab.vercel.app/",
+    title: "Restaurant Operating System (ROS)",
+    role: "Frontend Developer · Collaborative Project",
+    description:
+      "Co-developed the comprehensive frontend for a high-performance Restaurant Operating System designed to optimize day-to-day hospitality workflows, streamline order tracking, and enhance administrative restaurant management.",
+    image: "https://ros-fe.vercel.app/",
+    liveUrl: "https://ros-fe.vercel.app/",
     tag: "Web App",
-    impact: ["Streamlined gym operations by 60%", "Automated member billing", "Real-time attendance tracking"],
+    techStack: ["React.js", "JavaScript", "Redux Toolkit", "Tailwind CSS", "React Router"],
+    impact: [
+      "Interactive Operational Dashboard for live orders & table layouts",
+      "Advanced Analytics & Sales Reporting",
+      "AI-Driven Workflow Integration for stock reporting",
+      "Role-Based Views: Admin, Kitchen & Billing",
+      "State-Driven multi-step ordering forms",
+    ],
   },
   {
-    title: "Maxreminds Company System",
-    description: "Enterprise management system with React dashboard for employee management and project tracking.",
-    image: null, liveUrl: null, tag: "Enterprise",
-    impact: ["Improved team productivity by 40%", "Centralized project management", "Real-time analytics dashboard"],
+    title: "OmniBus – Smart Transport Management",
+    role: "Frontend Developer · Collaborative Project",
+    description:
+      "Co-developed the frontend for an advanced web-based transit and fleet operational portal designed to centralize vehicle schedules, ticketing workflows, and terminal tracking for modern logistics and transport systems.",
+    image: "https://omni-bus.vercel.app/",
+    liveUrl: "https://omni-bus.vercel.app/",
+    tag: "Web App",
+    techStack: ["React.js", "JavaScript", "Zustand", "Tailwind CSS", "React Router"],
+    impact: [
+      "Fleet & Route Planner with real-time timetables",
+      "Unified Ticketing Dashboard for reservations & seat allocation",
+      "Operational Metrics Analytics across terminals",
+      "Complex client-side sorting & filtering for large-scale route tables",
+    ],
   },
   {
-    title: "Online University Portal",
-    description: "Educational platform with React frontend for course management and virtual classrooms.",
-    image: null, liveUrl: null, tag: "Web App",
-    impact: ["5,000+ concurrent students", "50% less admin workload", "95% student satisfaction"],
+    title: "Gym Management System (GMS)",
+    role: "Frontend Developer · Collaborative Project",
+    description:
+      "Developed in a 2-person team, this responsive web application streamlines fitness center operations, member tracking, and membership management. Focused on modern frontend architecture and seamless UX.",
+    image: "https://gym-managnment-system.vercel.app/",
+    liveUrl: "https://gym-managnment-system.vercel.app/",
+    tag: "Web App",
+    techStack: ["React.js", "JavaScript", "Redux Toolkit", "Material UI", "React Router"],
+    impact: [
+      "Member profile management interfaces",
+      "Membership package display & navigation",
+      "Responsive design for seamless UX",
+    ],
   },
 ];
 
 function Project() {
   const [current, setCurrent] = useState(0);
+  const [iframeLoading, setIframeLoading] = useState(false);
   const { theme } = useTheme();
-  const prev = () => setCurrent((c) => (c - 1 + projects.length) % projects.length);
-  const next = () => setCurrent((c) => (c + 1) % projects.length);
+
+  const prev = () => {
+    setIframeLoading(true);
+    setCurrent((c) => (c - 1 + projects.length) % projects.length);
+  };
+  const next = () => {
+    setIframeLoading(true);
+    setCurrent((c) => (c + 1) % projects.length);
+  };
+  const goTo = (i) => {
+    if (i !== current) setIframeLoading(true);
+    setCurrent(i);
+  };
+
+  // Reset loading state when project changes
+  useEffect(() => {
+    setIframeLoading(true);
+  }, [current]);
+
   const project = projects[current];
 
   return (
@@ -64,7 +110,43 @@ function Project() {
           {/* Preview */}
           <div className="relative w-full overflow-hidden" style={{ height: "clamp(180px, 45vw, 300px)" }}>
             {project.image ? (
-              <iframe src={project.image} title={project.title} className="w-full h-full border-0" style={{ pointerEvents: "none" }} />
+              <>
+                {/* Circular loading spinner */}
+                {iframeLoading && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center z-10"
+                    style={{ background: `linear-gradient(135deg, ${theme.primary}1a, ${theme.secondary}1a)` }}>
+                    <div className="relative w-14 h-14">
+                      <svg className="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
+                        <circle cx="28" cy="28" r="24" fill="none" stroke={`${theme.primary}33`} strokeWidth="4" />
+                        <circle
+                          cx="28" cy="28" r="24" fill="none"
+                          stroke="url(#spinnerGrad)" strokeWidth="4"
+                          strokeLinecap="round"
+                          strokeDasharray="150.8"
+                          strokeDashoffset="113"
+                          style={{ animation: "spin 1s linear infinite" }}
+                        />
+                        <defs>
+                          <linearGradient id="spinnerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stopColor={theme.primary} />
+                            <stop offset="100%" stopColor={theme.secondary} />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                      <span className="absolute inset-0 flex items-center justify-center text-lg">🌐</span>
+                    </div>
+                    <p className="text-xs mt-3" style={{ color: theme.subtext }}>Loading preview...</p>
+                  </div>
+                )}
+                <iframe
+                  key={current}
+                  src={project.image}
+                  title={project.title}
+                  className="w-full h-full border-0"
+                  style={{ pointerEvents: "none", opacity: iframeLoading ? 0 : 1, transition: "opacity 0.3s ease" }}
+                  onLoad={() => setIframeLoading(false)}
+                />
+              </>
             ) : (
               <div className="w-full h-full flex flex-col items-center justify-center gap-2"
                 style={{ background: `linear-gradient(135deg, ${theme.primary}1a, ${theme.secondary}1a)` }}>
@@ -83,7 +165,7 @@ function Project() {
 
           {/* Info */}
           <div className="p-4 sm:p-8">
-            <div className="flex items-start justify-between gap-3 mb-3">
+            <div className="flex items-start justify-between gap-3 mb-1">
               <h3 className="text-base sm:text-2xl font-bold leading-tight" style={{ color: theme.text }}>{project.title}</h3>
               <span className="text-xs px-2 py-1 rounded-full flex-shrink-0 font-medium"
                 style={{ background: `${theme.primary}26`, color: theme.accent, border: `1px solid ${theme.primary}4d` }}>
@@ -91,15 +173,29 @@ function Project() {
               </span>
             </div>
 
+            {/* Role */}
+            <p className="text-xs mb-2 font-medium" style={{ color: theme.accent }}>{project.role}</p>
+
             <p className="text-xs sm:text-sm leading-relaxed mb-4" style={{ color: theme.subtext }}>{project.description}</p>
 
-            <div className="flex flex-wrap gap-2 mb-5">
+            {/* Key Features */}
+            <div className="flex flex-wrap gap-2 mb-4">
               {project.impact.map((point, i) => (
                 <div key={i} className="flex items-center gap-1.5 text-xs px-2 py-1.5 rounded-lg"
                   style={{ background: `${theme.primary}12`, border: `1px solid ${theme.primary}1f`, color: theme.subtext }}>
                   <span className="w-1 h-1 rounded-full flex-shrink-0" style={{ background: theme.gradient }} />
                   {point}
                 </div>
+              ))}
+            </div>
+
+            {/* Tech Stack */}
+            <div className="flex flex-wrap gap-1.5 mb-5">
+              {project.techStack.map((tech, i) => (
+                <span key={i} className="text-xs px-2 py-1 rounded-md font-medium"
+                  style={{ background: `${theme.secondary}1a`, color: theme.secondary, border: `1px solid ${theme.secondary}33` }}>
+                  {tech}
+                </span>
               ))}
             </div>
 
@@ -117,7 +213,7 @@ function Project() {
                 </button>
                 <div className="flex gap-1 ml-1">
                   {projects.map((_, i) => (
-                    <button key={i} onClick={() => setCurrent(i)}
+                    <button key={i} onClick={() => goTo(i)}
                       className="rounded-full transition-all duration-300"
                       style={{
                         width: i === current ? "16px" : "5px",

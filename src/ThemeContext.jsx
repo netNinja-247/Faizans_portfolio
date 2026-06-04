@@ -111,8 +111,11 @@ export const themes = {
 const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
-  const [themeName, setThemeName] = useState(() => localStorage.getItem("theme") || "purple");
-  const theme = themes[themeName];
+  const [themeName, setThemeName] = useState(() => {
+    const saved = localStorage.getItem("theme");
+    return saved && themes[saved] ? saved : "light";
+  });
+  const theme = themes[themeName] ?? themes["purple"];
 
   useEffect(() => {
     localStorage.setItem("theme", themeName);
@@ -136,4 +139,10 @@ export function ThemeProvider({ children }) {
   );
 }
 
-export const useTheme = () => useContext(ThemeContext);
+export const useTheme = () => {
+  const context = useContext(ThemeContext);
+  if (!context) {
+    throw new Error("useTheme must be used within a ThemeProvider");
+  }
+  return context;
+};
