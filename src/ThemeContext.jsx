@@ -113,7 +113,11 @@ const ThemeContext = createContext();
 export function ThemeProvider({ children }) {
   const [themeName, setThemeName] = useState(() => {
     const saved = localStorage.getItem("theme");
-    return saved && themes[saved] ? saved : "light";
+    if (!saved || !themes[saved]) {
+      localStorage.setItem("theme", "light");
+      return "light";
+    }
+    return saved;
   });
   const theme = themes[themeName] ?? themes["purple"];
 
